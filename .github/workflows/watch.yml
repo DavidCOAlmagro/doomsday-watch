@@ -1,0 +1,54 @@
+name: Vigilar cine
+
+on:
+  schedule:
+    # Cada 10 minutos (evitando la hora en punto, que va mas cargada)
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      palabra:
+        description: "Palabra a buscar (cambiala solo para probar)"
+        default: "doomsday"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigilar-cine
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r requirements.txt
+
+      # state.json guarda lo ya avisado; se conserva en la cache para no hacer commits
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: estado-${{ github.run_id }}
+          restore-keys: estado-
+
+      - run: python watch.py
+        env:
+          PALABRA: ${{ inputs.palabra }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+
+      # Se guarda el estado aunque algun canal haya fallado
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('state.json') != ''
+        with:
+          path: state.json
+          key: estado-${{ github.run_id }}-${{ github.run_attempt }}
