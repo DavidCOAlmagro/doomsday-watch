@@ -4,6 +4,9 @@ Script en Python que revisa cada pocos minutos la web de Cines Las Vías y su
 página de venta de entradas. Cuando aparece la película *Doomsday*, me avisa por
 Telegram, Discord y correo. Lo hice para no tener que estar entrando a mirar.
 
+**Está en pausa desde el 22 de diciembre de 2026**, porque la película ya ha
+salido. El código sirve para vigilar cualquier otra web.
+
 ```mermaid
 flowchart LR
   R["Un temporizador<br/>lo lanza cada pocos minutos"] --> G["GitHub Actions<br/>ejecuta watch.py"]
@@ -40,7 +43,7 @@ SI  https://www.compraentradas.com/Cine/132/cines-las-vias
    | Discord | `DISCORD_WEBHOOK_URL` |
    | Correo de Gmail | `SMTP_USER`, `SMTP_PASSWORD` y, si quieres otro destinatario, `EMAIL_TO` |
 
-3. Ejecuta el flujo **Vigilar cine** desde la pestaña Actions con una palabra que ya esté en la web para comprobar que llega el aviso.
+3. Activa el flujo **Vigilar cine** en la pestaña Actions y ejecútalo con una palabra que ya esté en la web para comprobar que llega el aviso.
 
-Los horarios de GitHub Actions a veces se retrasan o no arrancan. Yo uso
+Los horarios de GitHub Actions a veces se retrasan o no arrancan. Yo usé
 [cron-job.org](https://cron-job.org) para lanzarlo.
